@@ -77,13 +77,28 @@ export default function CategoryPage() {
     //loadCategory();
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     if (selectedId === null) return;
 
-    deleteCategory(selectedId);
-    setSelectedId(null);
+    const category = categories.find((c) => c.id === selectedId);
+    const hasChildren = categories.some((c) => c.parentId === selectedId);
+    const message = hasChildren
+      ? `Delete "${category?.name}" and ALL its sub-categories?`
+      : `Delete "${category?.name}"?`;
+    if (!confirm(message)) return;
+
+    const ok = await deleteCategory(selectedId);
+    if (ok) {
+      toast.success("Category deleted");
+      setSelectedId(null);
+    } else {
+      toast.error(
+        useCategoryStore.getState().error ?? "Failed to delete category",
+      );
+    }
   }
 
+  //this tree option is to list dropdown value while adding category
   const treeOptions = useMemo(() => {
     function buildTree(
       parentId: string | null = null,
@@ -145,18 +160,32 @@ export default function CategoryPage() {
         />
         {/* optional: a path inside /public, e.g. /images/pattu-gown.png
             (outside URLs also need images.remotePatterns in next.config.ts for next/image) */}
-        <input
-          name="image"
-          className="border p-2 w-full"
-          placeholder="Image URL (optional)"
-          value={form.image}
-          onChange={(e) =>
-            setForm({
-              ...form,
-              image: e.target.value,
-            })
-          }
-        />
+        <div className="space-y-2">
+          <label
+            htmlFor="category-image"
+            className="block text-sm font-medium text-gray-700"
+          >
+            Category image{" "}
+            <span className="font-normal text-gray-500">
+              (JPG or PNG, max 5 MB)
+            </span>
+          </label>
+
+          <input
+            id="category-image"
+            name="image"
+            type="file"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            className="block w-full cursor-pointer rounded-md border border-gray-300 bg-white text-sm text-gray-600
+      file:mr-4 file:cursor-pointer file:border-0 file:bg-blue-600 file:px-4 file:py-2
+      file:text-sm file:font-medium file:text-white hover:file:bg-blue-700
+      focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+
+          <p className="text-xs text-gray-500">
+            Optional. Shown on the category card.
+          </p>
+        </div>
         <select
           className="border p-2 w-full"
           value={form.parentId}

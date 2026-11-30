@@ -209,34 +209,8 @@ export default function AddProductForm() {
         </select>
       </div>
 
-      <div>
-        <label htmlFor="product-image">
-          Product image (JPG or PNG, max 5 MB)
-        </label>
-        <input
-          id="product-image"
-          name="image"
-          type="file"
-          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-          onChange={handleImageChange}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? "product-image-error" : undefined}
-        />
-        {error && (
-          <p id="product-image-error" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
       <div className="flex flex-col gap-2">
         <label className="text-sm font-medium">Product Images</label>
-
-        <label
-          htmlFor="images"
-          className="inline-block cursor-pointer bg-blue-50 text-blue-700 border border-blue-200 rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-100"
-        >
-          + Choose Images
-        </label>
 
         {/* no name, so FormData skips it - images are appended from state instead */}
         <input
@@ -245,7 +219,10 @@ export default function AddProductForm() {
           multiple
           accept=".jpg,.jpeg,.png,image/jpeg,image/png"
           onChange={handleImageChange}
-          className="hidden"
+          className="block w-full cursor-pointer rounded-md border border-gray-300 bg-white text-sm text-gray-600
+      file:mr-4 file:cursor-pointer file:border-0 file:bg-blue-600 file:px-4 file:py-2
+      file:text-sm file:font-medium file:text-white hover:file:bg-blue-700
+      focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
 
         <div className="flex flex-wrap gap-2">
