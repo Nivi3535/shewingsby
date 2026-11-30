@@ -13,7 +13,7 @@ interface CategoryStore {
 
   loadCategory: () => Promise<void>;
   saveCategory: (formData: FormData) => Promise<boolean>;
-  deleteCategory: (id: string) => Promise<void>;
+  deleteCategory: (id: string) => Promise<boolean>;
 }
 
 export const useCategoryStore = create<CategoryStore>((set) => ({
@@ -75,19 +75,19 @@ export const useCategoryStore = create<CategoryStore>((set) => ({
         error: null,
       });
       await deleteCategory(id);
-      set((state) => ({
-        categories: state.categories.filter((c) => c.id !== id),
-      }));
+
+      // reload instead of filtering one id: deleting a parent also deletes its children
+      const categories = await getCategory();
+      set({ categories, loading: false });
+      return true;
     } catch (error) {
-      console.log(error);
+      console.error(error);
       set({
         loading: false,
-        error: "Failed to delete category",
+        error:
+          error instanceof Error ? error.message : "Failed to delete category",
       });
-    } finally {
-      set({
-        loading: false,
-      });
+      return false;
     }
   },
 }));
