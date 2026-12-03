@@ -146,3 +146,17 @@ enum OrderStatus {
   SHIPPED
   DELIVERED
 }
+
+// RAG: policy knowledge from knowledge/*.md
+model KnowledgeChunk {
+  id             String   @id @default(cuid())
+  source         String                         // file name, e.g. "returns.md"
+  heading        String                         // the "## ..." question
+  content        String                         // the answer text under it
+  embedding      Unsupported("vector(384)")?    // 384 numbers from the embedding model
+  embeddingModel String   @default("all-MiniLM-L6-v2")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([source, heading])                   // one row per question per file
+}
